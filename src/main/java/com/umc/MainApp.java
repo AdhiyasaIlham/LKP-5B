@@ -1,0 +1,181 @@
+package com.umc;
+
+import javafx.application.Application;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
+
+public class MainApp extends Application {
+
+    private double operand1 = 0;
+    private String operator = "";
+    private boolean newNumber = true;
+    private TextField display;
+
+    @Override
+    public void start(Stage stage) {
+
+        display = new TextField("0");
+        display.setEditable(false);
+        display.setAlignment(Pos.CENTER_RIGHT);
+        display.setStyle("-fx-font-size: 24px; -fx-padding: 10px;");
+
+        GridPane grid = new GridPane();
+        grid.setHgap(8);
+        grid.setVgap(8);
+        grid.setPadding(new Insets(12));
+
+        String[][] tombol = {
+                { "C", "±", "÷", "×" },
+                { "7", "8", "9", "-" },
+                { "4", "5", "6", "+" },
+                { "1", "2", "3", "=" },
+                { "0", "." }
+        };
+
+        for (int r = 0; r < tombol.length; r++) {
+            for (int c = 0; c < tombol[r].length; c++) {
+
+                String label = tombol[r][c];
+
+                Button btn = new Button(label);
+                btn.setPrefSize(70, 60);
+                btn.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+                btn.setStyle("-fx-font-size: 18px;");
+
+                if (label.equals("=")) {
+                    btn.setStyle(
+                            "-fx-font-size: 18px;" +
+                                    "-fx-background-color: #0066cc;" +
+                                    "-fx-text-fill: white;");
+                } else if (label.equals("C")) {
+                    btn.setStyle(
+                            "-fx-font-size: 18px;" +
+                                    "-fx-background-color: #e74c3c;" +
+                                    "-fx-text-fill: white;");
+                }
+
+                btn.setOnAction(e -> handleTombol(label));
+
+                grid.add(btn, c, r);
+            }
+        }
+
+        VBox root = new VBox(12, display, grid);
+        root.setPadding(new Insets(16));
+
+        Scene scene = new Scene(root, 360, 420);
+
+        stage.setTitle("Kalkulator JavaFX");
+        stage.setScene(scene);
+        stage.setResizable(false);
+        stage.show();
+    }
+
+    private void handleTombol(String label) {
+
+        switch (label) {
+
+            case "C":
+                display.setText("0");
+                operand1 = 0;
+                operator = "";
+                newNumber = true;
+                break;
+
+            case "±":
+                double v = Double.parseDouble(display.getText());
+                display.setText(formatHasil(-v));
+                break;
+
+            case "+":
+            case "-":
+            case "×":
+            case "÷":
+                operand1 = Double.parseDouble(display.getText());
+                operator = label;
+                newNumber = true;
+                break;
+
+            case "=":
+                hitung();
+                operator = "";
+                break;
+
+            case ".":
+                if (newNumber) {
+                    display.setText("0.");
+                    newNumber = false;
+                } else if (!display.getText().contains(".")) {
+                    display.appendText(".");
+                }
+                break;
+
+            default:
+                if (newNumber || display.getText().equals("Error")) {
+                    display.setText(label);
+                    newNumber = false;
+                } else {
+                    display.appendText(label);
+                }
+        }
+    }
+
+    private void hitung() {
+
+        if (operator.isEmpty()) {
+            return;
+        }
+
+        double operand2 = Double.parseDouble(display.getText());
+        double hasil;
+
+        switch (operator) {
+
+            case "+":
+                hasil = operand1 + operand2;
+                break;
+
+            case "-":
+                hasil = operand1 - operand2;
+                break;
+
+            case "×":
+                hasil = operand1 * operand2;
+                break;
+
+            case "÷":
+                if (operand2 == 0) {
+                    display.setText("Error");
+                    newNumber = true;
+                    return;
+                }
+                hasil = operand1 / operand2;
+                break;
+
+            default:
+                return;
+        }
+
+        display.setText(formatHasil(hasil));
+        newNumber = true;
+    }
+
+    private String formatHasil(double nilai) {
+
+        if (nilai == (long) nilai) {
+            return String.valueOf((long) nilai);
+        }
+
+        return String.valueOf(nilai);
+    }
+
+    public static void main(String[] args) {
+        launch(args);
+    }
+}
